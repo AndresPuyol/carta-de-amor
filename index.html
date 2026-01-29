@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Un Finde Juntos?</title>
+    <style>
+        :root {
+            --primary: #ff4d6d;
+            --bg: #1a1a1a;
+            --text: #fff;
+            --timeline-line: #ffb3c1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            text-align: center;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(0deg, var(--bg) 0%, rgba(255,77,109,0.2) 100%);
+            padding: 20px;
+        }
+
+        video {
+            width: 90%;
+            max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 77, 109, 0.4);
+            border: 2px solid var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .scroll-down {
+            margin-top: 20px;
+            animation: bounce 2s infinite;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        .timeline-container {
+            padding: 50px 20px;
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            background-color: var(--timeline-line);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -2px;
+            z-index: -1;
+        }
+
+        .card {
+            background: #2d2d2d;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+            width: 80%;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border-left: 5px solid var(--primary);
+            opacity: 0;
+            transition: all 0.8s ease;
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+
+        .date-badge {
+            background: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .cta-section {
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            background: radial-gradient(circle, rgba(255,77,109,0.1) 0%, var(--bg) 70%);
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s;
+            font-weight: bold;
+        }
+
+        .btn-yes {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .btn-no {
+            background-color: #555;
+            color: #aaa;
+            position: relative;
+        }
+
+        .btn-container {
+            position: relative;
+            width: 100%;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            border: 3px solid var(--primary);
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 0 50px rgba(255, 77, 109, 0.5);
+            animation: modalPop 0.5s ease;
+        }
+
+        @keyframes modalPop {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-hearts {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-hearts span {
+            animation: heartBeat 1s ease-in-out infinite;
+        }
+
+        .modal-hearts span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .modal-hearts span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .modal-content h2 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin: 20px 0;
+        }
+
+        .modal-content p {
+            font-size: 1.2rem;
+            margin: 20px 0;
+        }
+
+        .modal-heart-decoration {
+            font-size: 3rem;
+            margin: 10px 0;
+            animation: floatHeart 2s ease-in-out infinite;
+        }
+
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .modal-btn {
+            padding: 15px 40px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s;
+            font-weight: bold;
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>Hola mi cuchurumin</h1>
+        <p>Tengo algo importante que decirte...</p>
+        <video controls>
+            <source src="tu-video.mp4" type="video/mp4">
+        </video>
+        <div class="scroll-down">
+           sigue hasta abajo amor
+        </div>
+    </div>
+
+    <div class="timeline-container">
+        <div class="card" id="card1">
+            <span class="date-badge">Viernes 13</span>
+            <h2>aqui un inicio</h2>
+            <p>Salimos de la rutina. Cena, risas y tú conmigo </p>
+        </div>
+
+        <div class="card" id="card2">
+            <span class="date-badge">Sábado 14</span>
+            <h2>San Valentín</h2>
+            <p>Un día completo diseñado solo para nosotros. Sorpresas incluidas.</p>
+        </div>
+    </div>
+
+    <div class="cta-section">
+        <h2>¿Aceptas ser tu cupido estos dos días?</h2>
+        <div class="btn-container">
+            <button class="btn btn-yes" onclick="celebrate()">¡si mi amor!</button>
+            <button class="btn btn-no" id="btnNo" onmouseover="moveButton()">No puedo</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalSuccess">
+        <div class="modal-content">
+            <div class="modal-hearts">
+                <span>💕</span>
+                <span>💖</span>
+                <span>💕</span>
+            </div>
+            <div class="modal-heart-decoration">❤️</div>
+            <h2>¡Sabía que dirías que sí!</h2>
+            <p>Te quiero mucho mi amor ❤️</p>
+            <div class="modal-heart-decoration">💕</div>
+            <button class="modal-btn" onclick="closeModal()">¡Vamos!</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        var observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.5 });
+
+        observer.observe(document.getElementById('card1'));
+        observer.observe(document.getElementById('card2'));
+
+        function moveButton() {
+            var btnNo = document.getElementById('btnNo');
+            var x = Math.random() * (window.innerWidth - 150);
+            var y = Math.random() * (window.innerHeight - 150);
+            btnNo.style.position = 'absolute';
+            btnNo.style.left = x + 'px';
+            btnNo.style.top = y + 'px';
+        }
+
+        function celebrate() {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+                
+                confetti(Object.assign({}, defaults, { particleCount: particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount: particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            setTimeout(function() {
+                document.getElementById('modalSuccess').classList.add('active');
+            }, 1000);
+        }
+
+        function closeModal() {
+            document.getElementById('modalSuccess').classList.remove('active');
+            window.location.href = "https://wa.me/573177604449";
+        }
+    </script>
+</body>
+</html>
